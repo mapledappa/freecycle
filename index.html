@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Freecycle — Give with heart. Receive with dignity.</title>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================
+       Design tokens (replace with your exact hex values)
+       ========================= */
+    :root {
+      --rust: #B14E3A;      /* Warm rust (primary) */
+      --blush: #E9C6C0;     /* Soft blush (secondary) */
+      --teal: #4C8C87;      /* Muted teal (accent) */
+      --cream: #FFF7ED;     /* Warm cream (background) */
+      --ink: #2A2A2A;
+      --ink-soft: #4A4A4A;
+      --white: #FFFFFF;
+      --shadow: 0 8px 24px rgba(0,0,0,0.08);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --maxw: 1080px;
+      --space: clamp(16px, 2vw, 24px);
+      --space-lg: clamp(24px, 4vw, 48px);
+      --transition: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Base */
+    html { box-sizing: border-box; scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: inherit; }
+    body {
+      margin: 0;
+      font-family: 'Lato', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.6;
+    }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; color: var(--ink); line-height: 1.25; }
+    h1 { font-weight: 700; font-size: clamp(32px, 6vw, 56px); }
+    h2 { font-weight: 700; font-size: clamp(24px, 3.6vw, 36px); }
+    h3 { font-weight: 500; font-size: clamp(18px, 2.4vw, 24px); }
+    p { margin: 0.75rem 0; color: var(--ink-soft); }
+
+    /* Links & buttons */
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 18px; border-radius: 999px;
+      font-weight: 700; letter-spacing: 0.02em;
+      border: 2px solid transparent; transition: var(--transition);
+      cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--rust); color: var(--white); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .btn-secondary { background: var(--white); color: var(--ink); border-color: var(--rust); }
+    .btn-secondary:hover { background: var(--blush); border-color: var(--rust); }
+
+    /* Container & sections */
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--space); }
+    section { padding: var(--space-lg) 0; }
+    .subtle { color: var(--ink-soft); }
+
+    /* Header (Sticky) */
+    .header {
+      position: sticky; top: 0; z-index: 999;
+      background: rgba(255, 247, 237, 0.9);
+      backdrop-filter: saturate(180%) blur(8px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space);
+      padding: 14px 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 800; letter-spacing: 0.02em;
+      color: var(--rust);
+    }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 6px; background: var(--rust);
+      display: grid; place-items: center; color: var(--white); font-size: 14px; font-weight: 900;
+      box-shadow: var(--shadow);
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a {
+      padding: 8px 12px; border-radius: 10px; color: var(--ink);
+      transition: var(--transition);
+    }
+    .nav-links a:hover { background: var(--blush); }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden;
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: linear-gradient(120deg, rgba(177, 78, 58, 0.14), rgba(76, 140, 135, 0.14));
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--space-lg);
+      align-items: center; min-height: 58vh;
+    }
+    .hero .lede { max-width: 640px; }
+    .hero .lede p { font-size: clamp(16px, 2vw, 19px); }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+    .hero-image {
+      position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      aspect-ratio: 4/3; background: #f1e6dd;
+    }
+    .hero-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .image-caption {
+      position: absolute; bottom: 12px; left: 12px; right: 12px;
+      background: rgba(0,0,0,0.45); color: var(--white);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px;
+    }
+
+    /* Mission cards */
+    .cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space);
+    }
+    .card {
+      background: var(--white); border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.06);
+      transition: var(--transition); position: relative; overflow: hidden;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,0.10); }
+    .card h3 { margin-top: 6px; }
+    .card p { font-size: 15px; }
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px; display:grid; place-items:center;
+      background: var(--blush); color: var(--rust); font-weight: 900;
+    }
+    .card .more {
+      margin-top: 10px; font-size: 14px; color: var(--teal); opacity: 0; max-height: 0; overflow: hidden;
+      transition: var(--transition);
+    }
+    .card[data-expanded="true"] .more { opacity: 1; max-height: 200px; }
+
+    /* Tabs + Stories */
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab {
+      padding: 10px 14px; border-radius: 999px; border: 2px solid var(--teal);
+      color: var(--teal); background: transparent; cursor: pointer; transition: var(--transition);
+    }
+    .tab[aria-selected="true"] { background: var(--teal); color: var(--white); }
+    .stories { display: grid; gap: var(--space); }
+    .story {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--space);
+      align-items: center; background: var(--white); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.06);
+    }
+    .story .image {
+      border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 4/3; background: #f3e9e6;
+    }
+    .story .image img { width: 100%; height: 100%; object-fit: cover; }
+    .story h3 { margin: 4px 0; }
+    .story .meta { font-size: 14px; color: var(--ink-soft); }
+
+    /* Impact cards with counters */
+    .impact-wrap { display: grid; grid-template-columns: 1fr; gap: var(--space); }
+    .impact-visual {
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      background: #efe8e3;
+    }
+    .impact-visual img { width: 100%; height: auto; display: block; }
+    .impact-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space);
+    }
+    .impact-card {
+      background: var(--white); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); text-align: center; border: 1px solid rgba(0,0,0,0.06);
+    }
+    .impact-number { font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: var(--rust); }
+    .impact-label { font-size: 14px; color: var(--ink-soft); }
+
+    /* CTA section */
+    .cta {
+      background: var(--rust); color: var(--white);
+      border-radius: var(--radius); padding: var(--space-lg);
+    }
+    .cta h2, .cta p { color: var(--white); }
+    .cta .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-invert { background: var(--white); color: var(--rust); border-color: var(--white); }
+    .btn-outline { background: transparent; color: var(--white); border-color: var(--white); }
+    .btn-outline:hover { background: rgba(255,255,255,0.14); }
+
+    /* Footer */
+    footer { border-top: 1px solid rgba(0,0,0,0.08); }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space);
+    }
+    .footer-col h4 { margin: 0 0 10px; font-family: 'Playfair Display', serif; }
+    .footer-link { display: block; color: var(--ink-soft); padding: 6px 0; }
+    .legal { font-size: 13px; color: var(--ink-soft); margin-top: 14px; }
+    .socials { display: flex; gap: 10px; margin-top: 8px; }
+    .socials a { width: 36px; height: 36px; border-radius: 8px; display:grid; place-items:center; background: var(--blush); color: var(--rust); }
+    .socials a:hover { background: var(--teal); color: var(--white); }
+
+    /* Animations (fade-in on scroll) */
+    .reveal { opacity: 0; transform: translateY(12px); transition: 500ms var(--transition); }
+    .reveal.in-view { opacity: 1; transform: none; }
+
+    /* Focus visibility */
+    :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 6px; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .impact-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 2fr 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .cards { grid-template-columns: 1fr; }
+      .stories .story { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header / Navigation -->
+  <header class="header" role="banner">
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">F</div>
+        <span>Freecycle</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#mission">Mission</a>
+        <a href="#stories">Stories</a>
+        <a href="#impact">Impact</a>
+        <a href="#donate">Donate</a>
+        <a href="#footer">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero reveal" id="home" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="lede">
+        <h1 id="hero-title">Give with heart. Receive with dignity.</h1>
+        <p>Freecycle nurtures a culture of minimal living—declutter gently, pass on rarely used items, and strengthen the bonds of community through everyday acts of care.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#donate">Donate items</a>
+          <a class="btn btn-secondary" href="#browse">Browse items</a>
+        </div>
+      </div>
+
+      <!-- Hero section image -->
+      <figure class="hero-image">
+        <img src="https://i.postimg.cc/154RPSg5/Hero-Section-Image.png" alt="Neighbors smiling and sharing items in a warm community setting">
+        <figcaption class="image-caption">Every donation tells a story. Every story uplifts someone’s day.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Mission -->
+  <section class="reveal" id="mission" aria-labelledby="mission-title">
+    <div class="container">
+      <h2 id="mission-title">Our mission</h2>
+      <p class="subtle">Rooted in connection, guided by sustainability, and committed to equal access.</p>
+
+      <!-- Decorative general community image -->
+      <figure class="impact-visual" aria-hidden="true" style="margin: 16px 0;">
+        <img src="https://i.postimg.cc/MGjF5MfK/Hero-image.png" alt="" />
+      </figure>
+
+      <div class="cards" role="list">
+        <!-- Community First -->
+        <article class="card" role="listitem" tabindex="0" data-expanded="false" aria-expanded="false">
+          <div class="card-header" style="display:flex;align-items:center;gap:12px;">
+            <div class="card-icon" aria-hidden="true">C</div>
+            <h3>Community First</h3>
+          </div>
+          <p>We prioritize local relationships, matching donations with nearby needs to grow trust and reduce barriers.</p>
+          <div class="more">Neighbors helping neighbors—Freecycle turns decluttering into a shared act of care.</div>
+        </article>
+
+        <!-- Sustainable Giving -->
+        <article class="card" role="listitem" tabindex="0" data-expanded="false" aria-expanded="false">
+          <div class="card-header" style="display:flex;align-items:center;gap:12px;">
+            <div class="card-icon" aria-hidden="true">S</div>
+            <h3>Sustainable Giving</h3>
+          </div>
+          <p>We extend the life of items, reduce waste, and normalize letting go—so resources keep circulating.</p>
+          <div class="more">Minimal living isn’t about less joy—it’s about more purpose.</div>
+        </article>
+
+        <!-- Equal Access -->
+        <article class="card" role="listitem" tabindex="0" data-expanded="false" aria-expanded="false">
+          <div class="card-header" style="display:flex;align-items:center;gap:12px;">
+            <div class="card-icon" aria-hidden="true">E</div>
+            <h3>Equal Access</h3>
+          </div>
+          <p>We ensure fair, dignified access—no judgement, no strings—so support reaches the people who need it.</p>
+          <div class="more">Respect is our baseline: every recipient is a valued member of the community.</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stories -->
+  <section class="reveal" id="stories" aria-labelledby="stories-title">
+    <div class="container">
+      <h2 id="stories-title">Stories of giving and receiving</h2>
+      <p class="subtle">Authentic voices from donors and recipients—because impact is personal.</p>
+
+      <!-- Tabs -->
+      <div class="tabs" role="tablist" aria-label="Story categories">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="panel-donors" id="tab-donors">Donor stories</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-recipients" id="tab-recipients">Recipient stories</button>
+      </div>
+
+      <!-- Donor panel -->
+      <div id="panel-donors" role="tabpanel" aria-labelledby="tab-donors">
+        <div class="stories">
+          <article class="story">
+            <div class="image">
+              <img src="https://i.postimg.cc/qMYJvFKP/Donor-Image.png" alt="Donor handing a box of kitchen items to a volunteer">
+            </div>
+            <div>
+              <h3>“Letting go felt like sharing forward.”</h3>
+              <p class="meta">Aisha • Donor • Kitchenware</p>
+              <p>I cleared my cupboards and found a story in each item. Knowing they’d help a new household made the goodbye feel like a beginning.</p>
+            </div>
+          </article>
+
+          <article class="story">
+            <div>
+              <h3>“Decluttering made room for connection.”</h3>
+              <p class="meta">Seán • Donor • Winter coats</p>
+              <p>We turned last year’s coats into this year’s warmth. The smiles reminded me: minimal living is richer when we share.</p>
+            </div>
+            <div class="image">
+              <img src="https://i.postimg.cc/MGjF5MfK/Hero-image.png" alt="Neighbors sorting coats together at a community hall">
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Recipient panel -->
+      <div id="panel-recipients" role="tabpanel" aria-labelledby="tab-recipients" hidden>
+        <div class="stories">
+          <article class="story">
+            <div class="image">
+              <img src="https://i.postimg.cc/Fs1Fmvf4/Recipient-Image.png" alt="Young family happily arranging donated furniture in their living room">
+            </div>
+            <div>
+              <h3>“Our home finally feels like home.”</h3>
+              <p class="meta">Chinonso • Recipient • Furniture</p>
+              <p>We received a table and chairs. Meals feel different now—like we’ve been welcomed by people we haven’t even met.</p>
+            </div>
+          </article>
+
+          <article class="story">
+            <div>
+              <h3>“I felt seen—and that made all the difference.”</h3>
+              <p class="meta">Maya • Recipient • Baby essentials</p>
+              <p>It wasn’t just items. It was care, dignity, and the reminder that we’re part of a community that shows up.</p>
+            </div>
+            <div class="image">
+              <img src="https://i.postimg.cc/MGjF5MfK/Hero-image.png" alt="Volunteer handing baby items to a grateful parent">
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact -->
+  <section class="reveal" id="impact" aria-labelledby="impact-title">
+    <div class="container">
+      <h2 id="impact-title">Impact that grows with every story</h2>
+      <p class="subtle">Real-world numbers that reflect the charity’s reach and effectiveness.</p>
+
+      <div class="impact-wrap">
+        <figure class="impact-visual">
+          <img src="https://i.postimg.cc/WbKN1yrR/Impact-Section-Image.png" alt="Community garden representing Freecycle impact">
+        </figure>
+
+        <div class="impact-grid">
+          <div class="impact-card" data-count="2400">
+            <div class="impact-number">0</div>
+            <div class="impact-label">Items rehomed</div>
+          </div>
+          <div class="impact-card" data-count="1200">
+            <div class="impact-number">0</div>
+            <div class="impact-label">Households supported</div>
+          </div>
+          <div class="impact-card" data-count="35">
+            <div class="impact-number">0</div>
+            <div class="impact-label">Local partners</div>
+          </div>
+          <div class="impact-card" data-count="68">
+            <div class="impact-number">0</div>
+            <div class="impact-label">Volunteer hours (weekly)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to action -->
+  <section class="reveal" id="donate" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta">
+        <h2 id="cta-title">Ready to make space—and make a difference?</h2>
+        <p>Post an item to donate or browse local listings. Small acts, big warmth.</p>
+        <div class="cta-actions">
+          <a class="btn btn-invert" href="#donate-form">Donate an item</a>
+          <a class="btn btn-outline" href="#browse">Browse items</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="reveal" id="footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h4>Freecycle</h4>
+        <p>We encourage minimal living by decluttering with heart—passing rarely used items to people in need, locally and with dignity.</p>
+        <div class="socials" aria-label="Social media">
+          <a href="#" aria-label="Instagram" title="Instagram">IG</a>
+          <a href="#" aria-label="Facebook" title="Facebook">FB</a>
+          <a href="#" aria-label="X" title="X">X</a>
+        </div>
+        <p class="legal">© Freecycle Charity. All rights reserved.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a class="footer-link" href="#mission">Mission</a>
+        <a class="footer-link" href="#stories">Stories</a>
+        <a class="footer-link" href="#impact">Impact</a>
+        <a class="footer-link" href="#donate">Donate</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Get involved</h4>
+        <a class="footer-link" href="#donate-form">Donate an item</a>
+        <a class="footer-link" href="#volunteer">Volunteer</a>
+        <a class="footer-link" href="#partners">Community partners</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a class="footer-link" href="#privacy">Privacy policy</a>
+        <a class="footer-link" href="#terms">Terms of use</a>
+        <a class="footer-link" href="#cookies">Cookie policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Minimal JS for tabs, cards, counters, reveal-on-scroll -->
+  <script>
+    // Reveal-on-scroll
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('in-view');
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => observer.observe(el));
+
+    // Mission cards toggle (click or key)
+    document.querySelectorAll('.card').forEach(card => {
+      const toggle = () => {
+        const expanded = card.dataset.expanded === 'true';
+        card.dataset.expanded = expanded ? 'false' : 'true';
+        card.setAttribute('aria-expanded', (!expanded).toString());
+      };
+      card.addEventListener('click', toggle);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+
+    // Stories tabs
+    const tabs = document.querySelectorAll('.tab');
+    const panels = {
+      donors: document.getElementById('panel-donors'),
+      recipients: document.getElementById('panel-recipients')
+    };
+    function selectTab(targetId) {
+      tabs.forEach(t => t.setAttribute('aria-selected', (t.id === 'tab-' + targetId).toString()));
+      panels.donors.hidden = targetId !== 'donors';
+      panels.recipients.hidden = targetId !== 'recipients';
+      panels[targetId].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => selectTab(tab.id.replace('tab-', '')));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectTab(tab.id.replace('tab-', '')); }
+      });
+    });
+
+    // Impact counters (count up on view)
+    const impactCards = document.querySelectorAll('.impact-card');
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const card = entry.target;
+        const target = parseInt(card.dataset.count, 10);
+        const numEl = card.querySelector('.impact-number');
+        let current = 0;
+        const duration = 1200; // ms
+        const step = Math.max(1, Math.floor(target / (duration / 16)));
+        const tick = () => {
+          current += step;
+          if (current >= target) { numEl.textContent = target.toLocaleString(); return; }
+          numEl.textContent = current.toLocaleString();
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        countObserver.unobserve(card);
+      });
+    }, { threshold: 0.4 });
+    impactCards.forEach(card => countObserver.observe(card));
+
+    // Respect reduced motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('*').forEach(el => el.style.transition = 'none');
+    }
+  </script>
+</body>
+</html>
